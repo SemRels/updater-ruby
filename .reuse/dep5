@@ -34,6 +34,7 @@ Files: Taskfile.yml
  commitlint.config.js
  cmd/**/*.go
  internal/**/*.go
+ schema/*.json
 Copyright: 2026 The semrel Authors
 License: Apache-2.0
 
