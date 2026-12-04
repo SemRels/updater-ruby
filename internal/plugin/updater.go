@@ -12,14 +12,14 @@ import (
 	"strings"
 )
 
-var versionPattern = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`)
+var versionPattern = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?$`)
 var declarationPattern = regexp.MustCompile(`(?m)^([ \t]*(?:(?:[A-Za-z_][A-Za-z0-9_]*::)*VERSION|[A-Za-z_][A-Za-z0-9_]*\.version)[ \t]*=[ \t]*)(?:"([0-9A-Za-z.+-]+)"|'([0-9A-Za-z.+-]+)')(\.freeze)?[ \t]*(?:#[^\r\n]*)?\r?$`)
 
 // Prepare updates one literal Ruby version declaration without changing the file.
 func Prepare(content, version string) (string, error) {
 	version = strings.TrimPrefix(strings.TrimSpace(version), "v")
 	if !versionPattern.MatchString(version) {
-		return "", fmt.Errorf("ruby updater requires a stable X.Y.Z release version, got %q", version)
+		return "", fmt.Errorf("invalid release version %q (build metadata is not supported by RubyGems)", version)
 	}
 	matches := declarationPattern.FindAllStringSubmatchIndex(content, -1)
 	if len(matches) != 1 {

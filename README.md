@@ -11,7 +11,7 @@ plugins:
       file: lib/example/version.rb
 ```
 
-`SEMREL_PLUGIN_FILE` is required. The version comes from `SEMREL_VERSION`, falling back to `SEMREL_NEXT_VERSION`; a leading `v` is removed. Only stable `X.Y.Z` versions are supported: prerelease versions and build metadata are rejected because RubyGems normalizes hyphens and does not accept SemVer build metadata. `SEMREL_DRY_RUN=true` prints the proposed file content without writing.
+`SEMREL_PLUGIN_FILE` is required. The version comes from `SEMREL_VERSION`, falling back to `SEMREL_NEXT_VERSION`; a leading `v` is removed. Prerelease versions are written as supplied; RubyGems normalizes hyphens to `.pre.` when building the gem. Build metadata is rejected because RubyGems does not support it. `SEMREL_DRY_RUN=true` prints the proposed file content without writing.
 
 ## Development
 

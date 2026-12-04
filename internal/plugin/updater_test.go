@@ -21,7 +21,7 @@ func TestPrepare(t *testing.T) {
 		{"dynamic", "  spec.version = Example::VERSION\n", "2.0.0", "", true},
 		{"ambiguous", "  VERSION = \"1.0.0\"\n  spec.version = \"1.0.0\"\n", "2.0.0", "", true},
 		{"invalid", "  VERSION = \"1.0.0\"\n", "not-a-version", "", true},
-		{"prerelease", "  VERSION = \"1.0.0\"\n", "1.0.0-rc.1", "", true},
+		{"prerelease", "  VERSION = \"1.0.0\"\n", "1.0.0-rc.1", "  VERSION = \"1.0.0-rc.1\"\n", false},
 		{"build metadata", "  VERSION = \"1.0.0\"\n", "1.0.0+build", "", true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
