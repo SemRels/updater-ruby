@@ -36,7 +36,25 @@ func TestRunRequiresFile(t *testing.T) {
 	if code := run(&out, &errOut, func(string) string { return "" }); code == 0 {
 		t.Fatal("expected an error for missing file")
 	}
+
 	if !strings.Contains(errOut.String(), "SEMREL_PLUGIN_FILE is required") {
 		t.Fatalf("unexpected error: %q", errOut.String())
+	}
+}
+
+func TestInvalidDryRunDoesNotWrite(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "version.rb")
+	original := "  VERSION = \"1.0.0\"\n"
+	if err := os.WriteFile(path, []byte(original), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	env := map[string]string{"SEMREL_PLUGIN_FILE": path, "SEMREL_VERSION": "1.1.0", "SEMREL_DRY_RUN": "yes"}
+	var out, errOut bytes.Buffer
+	if code := run(&out, &errOut, func(key string) string { return env[key] }); code == 0 {
+		t.Fatal("invalid dry-run value succeeded")
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || string(data) != original {
+		t.Fatalf("file changed: %q, %v", data, err)
 	}
 }

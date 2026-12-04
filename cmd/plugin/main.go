@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"strings"
+	"strconv"
 
 	"github.com/SemRels/updater-ruby/internal/plugin"
 )
@@ -28,7 +28,15 @@ func run(stdout, stderr io.Writer, getenv func(string) string) int {
 		_, _ = fmt.Fprintln(stderr, "updater-ruby: SEMREL_PLUGIN_FILE is required")
 		return 1
 	}
-	dryRun := strings.EqualFold(getenv("SEMREL_DRY_RUN"), "true")
+	dryRun := false
+	if value := getenv("SEMREL_DRY_RUN"); value != "" {
+		var err error
+		dryRun, err = strconv.ParseBool(value)
+		if err != nil {
+			_, _ = fmt.Fprintf(stderr, "updater-ruby: invalid SEMREL_DRY_RUN: %v\n", err)
+			return 1
+		}
+	}
 	result, err := plugin.Update(path, version, dryRun)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "updater-ruby: %v\n", err)
