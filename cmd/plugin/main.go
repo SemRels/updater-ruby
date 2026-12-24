@@ -10,11 +10,26 @@ import (
 	"os"
 	"strconv"
 
+	"github.com/SemRels/semrel-api/sdk"
 	"github.com/SemRels/updater-ruby/internal/plugin"
 )
 
+const (
+	pluginName          = "updater-ruby"
+	pluginSchemaVersion = 1
+)
+
+// version is set at build time via -ldflags "-X main.version=...".
+var version = "dev"
+
 func main() {
-	os.Exit(run(os.Stdout, os.Stderr, os.Getenv))
+	sdk.Serve(sdk.Plugin{
+		Name:           pluginName,
+		Version:        version,
+		SchemaVersion:  pluginSchemaVersion,
+		SupportsDryRun: true,
+		Updater:        newUpdaterServer(os.Stderr),
+	})
 }
 
 func run(stdout, stderr io.Writer, getenv func(string) string) int {
